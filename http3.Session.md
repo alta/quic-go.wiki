@@ -39,8 +39,8 @@ type Session interface {
         // If no trailers have been received yet, it will return an ErrTODO.
         Trailers() ([]qpack.HeaderField, error)
 
-        // Body is the response body.
-        Body() io.ReadCloser
+        // Stream is the request stream for this session.
+        Stream() Stream
 
         // OpenStream is used by WebTransport or other HTTP/3 extensions.
         OpenStream(context.Context) (Stream, error)
