@@ -9,23 +9,47 @@ An [`http3.Session`](https://www.ietf.org/archive/id/draft-ietf-quic-http-34.htm
 - method
 - request body
 
-It can be created from an `http3.Stream` via:
+It can be created from an `http3.Conn` via:
 
 ```go
-http3.NewSession(http3.Stream, []qpack.HeaderField) (http3.Session, error)
+type SessionConn interface {
+        Open(context.Context, []qpack.HeaderField) (http3.Session, error)
+        Accept(context.Context) (http3.Session, error)
+}
 ```
 
 An `http3.Server` could handle an `http3.Session` with:
 
 ```go
-(Server).ServeHTTP3(http3.Session) error
+type HTTP3Server interface {
+        ServeHTTP3(http3.Session) error
+}
 ```
 
-#### Datagrams
+#### Interface
 
-An `http3.Session` can vend [datagram contexts](https://www.ietf.org/archive/id/draft-ietf-masque-h3-datagram-03.html#name-datagram-contexts) via two methods, which supply a `DatagramContext`:
+An `http3.Session` can vend [datagram contexts](https://www.ietf.org/archive/id/draft-ietf-masque-h3-datagram-03.html#name-datagram-contexts) via two methods, which supply a `DatagramContext`.
 
 ```go
+type Session interface {
+        // Headers returns the headers sent by the peer.
+        Headers() ([]qpack.HeaderField, error)
+
+        // Trailers returns the trailers sent by the peer.
+        // If no trailers have been received yet, it will return an ErrTODO.
+        Trailers() ([]qpack.HeaderField, error)
+
+        // Body is the response body.
+        Body() io.ReadCloser
+
+        // OpenStream is used by WebTransport or other HTTP/3 extensions.
+        OpenStream(context.Context) (Stream, error)
+
+        // OpenUniStream is used for opening a unidirectional stream.
+        // Examples include push streams or unidirectional WebTransport streams.
+        OpenUniStream(StreamType) (WritableStream, error)
+        OpenUniStreamSync(context.Context, StreamType) (WritableStream, error)
+
 	// AcceptDatagramContext receives a datagram context from a peer.
 	// This allows a server, for instance, to start receiving datagrams on a
 	// client-initiated datagram context.
@@ -43,6 +67,7 @@ An `http3.Session` can vend [datagram contexts](https://www.ietf.org/archive/id/
 	// Calling DatagramContext after DatagramNoContext will return an error.
 	// https://www.ietf.org/archive/id/draft-ietf-masque-h3-datagram-03.html#name-the-register_datagram_no_co
 	DatagramNoContext() (DatagramContext, error)
+}
 ```
 
 A `DatagramContext` provides the necessary multiplexing to allow different applications to [coexist](https://www.ietf.org/archive/id/draft-ietf-masque-h3-datagram-03.html#name-multiplexing) on the same HTTP/3 request stream.
