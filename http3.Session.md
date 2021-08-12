@@ -42,8 +42,15 @@ type Session interface {
         // Stream is the request stream for this session.
         Stream() Stream
 
+        // AcceptStream is used by WebTransport or other HTTP/3 extensions.
+        AcceptStream(context.Context) (Stream, error)
+
+        // AcceptUniStream is used by WebTransport or other HTTP/3 extensions.
+        AcceptUniStream(context.Context) (ReadableStream, error)
+
         // OpenStream is used by WebTransport or other HTTP/3 extensions.
-        OpenStream(context.Context) (Stream, error)
+        OpenStream() (Stream, error)
+        OpenStreamSync(context.Context) (Stream, error)
 
         // OpenUniStream is used for opening a unidirectional stream.
         // Examples include push streams or unidirectional WebTransport streams.
