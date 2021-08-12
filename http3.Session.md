@@ -42,6 +42,9 @@ type Session interface {
         // Stream is the request stream for this session.
         Stream() Stream
 
+        BodyReader() io.ReadCloser
+        BodyWriter() io.WriteCloser
+
         // AcceptStream is used by WebTransport or other HTTP/3 extensions.
         AcceptStream(context.Context) (Stream, error)
 
